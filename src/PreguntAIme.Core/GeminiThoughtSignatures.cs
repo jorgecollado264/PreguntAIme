@@ -19,7 +19,10 @@ public sealed class GeminiThoughtSignatures(TimeProvider time, TimeSpan? retenti
 
     public int Count => _byToolCallId.Count;
 
-    /// <summary>Stores the <c>extra_content</c> of every tool call in a chat-completion response body.</summary>
+    /// <summary>
+    /// Stores the <c>extra_content</c> of every tool call in a chat-completion response body
+    /// (<c>choices[].message</c>) or streaming chunk (<c>choices[].delta</c>).
+    /// </summary>
     public void Capture(string responseJson)
     {
         Prune();
@@ -28,7 +31,7 @@ public sealed class GeminiThoughtSignatures(TimeProvider time, TimeSpan? retenti
             return;
         }
 
-        foreach (var toolCall in choices.SelectMany(c => ToolCalls(c?["message"])))
+        foreach (var toolCall in choices.SelectMany(c => ToolCalls(c?["message"]).Concat(ToolCalls(c?["delta"]))))
         {
             if (toolCall["id"]?.GetValue<string>() is { } id && toolCall["extra_content"] is { } extra)
             {

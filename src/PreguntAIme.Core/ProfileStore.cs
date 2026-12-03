@@ -35,6 +35,22 @@ public sealed class ProfileStore(JsonObject root)
             : NotFound(name);
 
     /// <summary>
+    /// Like <see cref="Section(string)"/>, but lets the caller enrich a copy of the section first
+    /// (the stored profile is never modified).
+    /// </summary>
+    public string Section(string name, Action<JsonNode> transform)
+    {
+        if (!root.TryGetPropertyValue(name, out var node) || node is null)
+        {
+            return Section(name);
+        }
+
+        var copy = node.DeepClone();
+        transform(copy);
+        return copy.ToJsonString(Indented);
+    }
+
+    /// <summary>
     /// Returns several top-level sections as one indented JSON object, skipping any that do not exist.
     /// </summary>
     public string Sections(params string[] names)

@@ -25,6 +25,25 @@ public class ProfileToolsTests
         Assert.Contains("Grupo Viajes El Corte Inglés", Tools.GetExperience());
 
     [Fact]
+    public void GetExperience_marks_only_open_ended_roles_as_current()
+    {
+        var roles = JsonNode.Parse(Tools.GetExperience())!.AsArray();
+
+        Assert.All(roles, r => Assert.Equal(r!["to"] is null, r["current"]!.GetValue<bool>()));
+        Assert.Contains(roles, r => r!["current"]!.GetValue<bool>());
+        Assert.Contains(roles, r => !r!["current"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void GetExperience_does_not_modify_the_stored_profile()
+    {
+        var store = ProfileStore.Load(Path.Combine(AppContext.BaseDirectory, "data", "profile.json"));
+        new ProfileTools(store).GetExperience();
+
+        Assert.DoesNotContain("\"current\"", store.Section("experience"));
+    }
+
+    [Fact]
     public void GetSkills_contains_csharp() =>
         Assert.Contains("\"C#\"", Tools.GetSkills());
 

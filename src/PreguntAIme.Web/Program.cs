@@ -1,5 +1,6 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
+using System.Threading.RateLimiting;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI;
@@ -39,27 +40,64 @@ builder.Services.AddSingleton<AIAgent>(sp =>
             tools: sp.GetRequiredService<ProfileTools>().AsAITools());
 });
 
+builder.Services.AddSingleton<SessionStore>();
+
+// 10 chat messages per minute per client IP. Behind Azure App Service, forwarded headers must be
+// enabled so RemoteIpAddress is the visitor's IP and not the front end's.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("chat", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 var app = builder.Build();
+
+app.UseRateLimiter();
 
 app.MapGet("/", () => "PreguntAIme");
 
-// Temporary test endpoint: GET /api/ask?q=...
-app.MapGet("/api/ask", async (string? q, AIAgent agent, TimeProvider time, CancellationToken ct) =>
+app.MapPost("/api/chat", async (
+    ChatRequest request,
+    AIAgent agent,
+    SessionStore sessions,
+    TimeProvider time,
+    ILoggerFactory loggers,
+    CancellationToken ct) =>
 {
-    if (string.IsNullOrWhiteSpace(q))
+    var errors = request.Validate();
+    if (errors.Count > 0)
     {
-        return Results.BadRequest("Query parameter 'q' is required.");
+        return Results.ValidationProblem(errors);
     }
 
-    var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-    ChatMessage[] messages =
-    [
-        new(ChatRole.System, AgentInstructions.CurrentDate(today)),
-        new(ChatRole.User, q),
-    ];
+    var session = await sessions.GetOrCreateAsync(request.SessionId, agent, ct);
+    var events = ChatStream.RunAsync(agent, session, Turn(time, request.Message), loggers.CreateLogger("PreguntAIme.Chat"), ct);
+    return TypedResults.ServerSentEvents(events);
+})
+.RequireRateLimiting("chat");
 
-    var response = await agent.RunAsync(messages, cancellationToken: ct);
-    return Results.Text(response.Text);
-});
+if (app.Environment.IsDevelopment())
+{
+    // Development-only test endpoint: GET /api/ask?q=... (no memory, no streaming).
+    app.MapGet("/api/ask", async (string? q, AIAgent agent, TimeProvider time, CancellationToken ct) =>
+    {
+        if (string.IsNullOrWhiteSpace(q))
+        {
+            return Results.BadRequest("Query parameter 'q' is required.");
+        }
+
+        var response = await agent.RunAsync(Turn(time, q), cancellationToken: ct);
+        return Results.Text(response.Text);
+    });
+}
 
 app.Run();
+
+// A user turn, preceded by today's date and a format reminder.
+static ChatMessage[] Turn(TimeProvider time, string message) =>
+[
+    new(ChatRole.System, AgentInstructions.TurnContext(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime))),
+    new(ChatRole.User, message),
+];

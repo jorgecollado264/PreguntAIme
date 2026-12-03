@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Nodes;
 using PreguntAIme.Core;
 
@@ -79,12 +80,22 @@ public class GeminiThoughtSignaturesTests
         Assert.Same(FollowUpRequest, signatures.Inject(FollowUpRequest));
     }
 
-    private sealed class ManualTimeProvider : TimeProvider
+    [Fact]
+    public void Scanner_captures_signature_from_sse_chunk_split_across_reads()
     {
-        private DateTimeOffset _now = DateTimeOffset.UnixEpoch;
+        var signatures = new GeminiThoughtSignatures();
+        var scanner = new GeminiSseSignatureScanner(signatures);
+        var sse = Encoding.UTF8.GetBytes(
+            """data: {"choices":[{"delta":{"tool_calls":[{"id":"call_1","type":"function","function":{"name":"GetSkills","arguments":"{}"},"extra_content":{"google":{"thought_signature":"sig-abc"}}}]},"index":0}]}"""
+            + "\r\n\r\ndata: [DONE]\n\n");
 
-        public override DateTimeOffset GetUtcNow() => _now;
+        // Feed in small pieces, as a network stream would.
+        for (var i = 0; i < sse.Length; i += 7)
+        {
+            scanner.Append(sse.AsSpan(i, Math.Min(7, sse.Length - i)));
+        }
 
-        public void Advance(TimeSpan by) => _now += by;
+        Assert.Equal(1, signatures.Count);
+        Assert.Contains("sig-abc", signatures.Inject(FollowUpRequest));
     }
 }

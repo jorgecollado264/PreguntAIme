@@ -1,0 +1,34 @@
+@host = http://localhost:5094
+@session = demo-session-1
+
+### 1) First message: starts the conversation (streams Server-Sent Events)
+POST {{host}}/api/chat
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "sessionId": "{{session}}",
+  "message": "¿Dónde trabaja Jorge actualmente?"
+}
+
+### 2) Same sessionId: "desde cuándo" only makes sense if the agent remembers message 1
+POST {{host}}/api/chat
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "sessionId": "{{session}}",
+  "message": "¿Y desde cuándo?"
+}
+
+### 3) Invalid request: empty sessionId and empty message -> 400 ValidationProblem
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "",
+  "message": ""
+}
+
+### 4) Development only: one-shot question, no memory, no streaming
+GET {{host}}/api/ask?q=What%20experience%20does%20Jorge%20have%20leading%20teams%3F

@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PreguntAIme.Core\PreguntAIme.Core.csproj" />
+    <ProjectReference Include="..\..\src\PreguntAIme.Web\PreguntAIme.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>
