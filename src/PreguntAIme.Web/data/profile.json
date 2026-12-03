@@ -1,0 +1,123 @@
+{
+  "name": "Jorge Collado Fuertes",
+  "headline": "Software Engineering Manager | Senior .NET Developer | AI-Driven Development | MSc in Artificial Intelligence",
+  "location": "Madrid, Spain",
+  "yearsOfExperience": 7,
+  "summary": "Senior software engineer with 7 years of experience building scalable, user-focused solutions in .NET / C#, now leading a team of 6 developers. I combine technical depth with a product mindset, turning complex requirements into reliable systems with real business impact. After completing a Master's degree in Artificial Intelligence, I focus on bridging solid software engineering with AI: AI-assisted development, LLM-powered features, spec-driven development and evaluation harnesses for LLM-based systems.",
+  "experience": [
+    {
+      "company": "Grupo Viajes El Corte Inglés",
+      "role": "Software Engineering Manager",
+      "from": "2026-02",
+      "to": null,
+      "location": "Madrid, Spain",
+      "highlights": [
+        "Lead and mentor a team of 6 developers, supporting technical decision-making and best practices",
+        "Plan and coordinate sprints to ensure smooth delivery cycles",
+        "Drive data-informed decisions on feature enhancements and bug fixes",
+        "Combine engineering management with hands-on development, using AI (GitHub Copilot) to boost coding efficiency",
+        "Maintain and evolve the Viajes El Corte Inglés and Logitravel websites"
+      ]
+    },
+    {
+      "company": "Grupo Viajes El Corte Inglés",
+      "role": "Senior .NET Developer",
+      "from": "2024-02",
+      "to": null,
+      "location": "Madrid, Spain",
+      "highlights": [
+        "Delivered features and fixes on .NET 8",
+        "Led the migration of ~5 legacy .NET APIs to .NET Core, using AI prompts to automate the work and saving ~2 weeks of development",
+        "Designed caching architectures with Redis and Kafka: cached responses of travel booking (transactional) services dropped from ~10 s to ~2 s",
+        "Designed and built APIs with full observability (monitoring and log analysis with Kibana)",
+        "Implemented CI/CD pipelines with Azure DevOps, cutting deployments from ~30 minutes of manual work to seconds",
+        "Analyzed and optimized SQL Server and MongoDB procedures and queries"
+      ]
+    },
+    {
+      "company": "Devoteam",
+      "role": ".NET Developer / Programmer Analyst",
+      "from": "2023-05",
+      "to": "2024-02",
+      "location": "Madrid, Spain",
+      "highlights": [
+        "Developed and maintained .NET Core applications, contributing to analysis, design and implementation"
+      ]
+    },
+    {
+      "company": "BABEL",
+      "role": ".NET Developer / Programmer Analyst",
+      "from": "2021-10",
+      "to": "2023-05",
+      "location": "Madrid, Spain",
+      "highlights": [
+        "Delivered features and fixes on .NET 6, including frontend development with Blazor",
+        "Implemented CI/CD pipelines with Azure DevOps",
+        "Maintained VB.NET applications",
+        "Analyzed and optimized SQL Server procedures and queries"
+      ]
+    },
+    {
+      "company": "M2C Consulting",
+      "role": ".NET Developer",
+      "from": "2019-06",
+      "to": "2021-10",
+      "location": "Madrid, Spain",
+      "highlights": [
+        "Built and managed a bulk-loading module for hospital authorizations with .NET, WCF and C#",
+        "Maintained and evolved a CRM for a major Spanish health insurer in .NET/C#",
+        "Managed SQL Server and Oracle databases"
+      ]
+    },
+    {
+      "company": "M2C Consulting",
+      "role": "Development Intern",
+      "from": "2018-09",
+      "to": "2019-06",
+      "location": "Madrid, Spain",
+      "highlights": [
+        "Maintained and evolved a CRM system built in .NET/C#"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "title": "Master's degree in Artificial Intelligence and Business Analytics",
+      "school": "Universidad Internacional de La Rioja (UNIR)",
+      "from": "2025-02",
+      "to": "2026-02"
+    },
+    {
+      "title": "Bachelor's degree in Computer Engineering",
+      "school": "Universidad Rey Juan Carlos",
+      "from": "2015",
+      "to": "2019"
+    }
+  ],
+  "certifications": [
+    "AI-Driven Development course",
+    "Advanced University Course: Data Analyst for Artificial Intelligence",
+    "Docker and Microservices with Java",
+    "Advanced Blazor Framework (.NET 6)",
+    "SQL from Scratch"
+  ],
+  "skills": {
+    "backend": ["C#", ".NET 8 / .NET Core", "ASP.NET Core", "REST APIs", "Microservices", "WCF", "VB.NET"],
+    "frontend": ["Blazor", "D3.js"],
+    "data": ["SQL Server", "MongoDB", "Oracle", "Redis", "Kafka"],
+    "cloudDevOps": ["Azure", "Azure DevOps (CI/CD)", "Docker", "Kibana / Observability"],
+    "ai": ["AI-assisted development (GitHub Copilot, Claude Code)", "Spec-driven development", "LLM evaluation harnesses", "Microsoft Agent Framework", "MCP"],
+    "leadership": ["Team lead (6 developers)", "Sprint planning", "Mentoring", "Technical estimation and analysis"]
+  },
+  "languages": ["Spanish (native)", "English (B2 spoken, upper B2 written)"],
+  "projects": [
+    {
+      "name": "Ask my AI",
+      "description": "This website: a C# AI agent built with Microsoft Agent Framework that answers questions about my career using tools, also exposed as an MCP server.",
+      "url": "https://github.com/TODO/ask-my-ai"
+    }
+  ],
+  "contact": {
+    "linkedin": "https://www.linkedin.com/in/jorge-colladofuertes-a71bb0143"
+  }
+}
