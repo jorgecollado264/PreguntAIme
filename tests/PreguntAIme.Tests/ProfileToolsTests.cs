@@ -35,12 +35,17 @@ public class ProfileToolsTests
     }
 
     [Fact]
+    public void GetExperience_hides_website_board_labels_from_the_agent() =>
+        Assert.DoesNotContain("boardLabel", Tools.GetExperience());
+
+    [Fact]
     public void GetExperience_does_not_modify_the_stored_profile()
     {
         var store = ProfileStore.Load(Path.Combine(AppContext.BaseDirectory, "data", "profile.json"));
         new ProfileTools(store).GetExperience();
 
         Assert.DoesNotContain("\"current\"", store.Section("experience"));
+        Assert.Contains("boardLabel", store.Section("experience"));
     }
 
     [Fact]

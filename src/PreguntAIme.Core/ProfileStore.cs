@@ -26,6 +26,12 @@ public sealed class ProfileStore(JsonObject root)
 
     public IEnumerable<string> SectionNames => root.Select(p => p.Key);
 
+    /// <summary>The whole profile as compact JSON (for the website), serialized once.</summary>
+    public string ToJson() => _json ??= root.ToJsonString(Compact);
+
+    private static readonly JsonSerializerOptions Compact = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private string? _json;
+
     /// <summary>
     /// Returns the given top-level section as indented JSON, or a message if it does not exist.
     /// </summary>

@@ -8,6 +8,7 @@
     {
       "company": "Grupo Viajes El Corte Inglés",
       "role": "Software Engineering Manager",
+      "boardLabel": { "company": "GRUPO VIAJES ECI" },
       "from": "2026-02",
       "to": null,
       "location": "Madrid, Spain",
@@ -22,6 +23,7 @@
     {
       "company": "Grupo Viajes El Corte Inglés",
       "role": "Senior .NET Developer",
+      "boardLabel": { "company": "GRUPO VIAJES ECI" },
       "from": "2024-02",
       "to": null,
       "location": "Madrid, Spain",

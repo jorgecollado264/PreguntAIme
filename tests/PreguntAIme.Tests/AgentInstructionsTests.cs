@@ -23,6 +23,10 @@ public class AgentInstructionsTests
         Assert.Contains("Only a role with \"current\": true", AgentInstructions.Text);
 
     [Fact]
+    public void Text_spells_csharp_correctly() =>
+        Assert.Contains("Write the language name as C#, never 'C sharp'.", AgentInstructions.Text);
+
+    [Fact]
     public void Text_states_the_word_limit() =>
         Assert.Contains($"{AgentInstructions.MaxWords} words", AgentInstructions.Text);
 }

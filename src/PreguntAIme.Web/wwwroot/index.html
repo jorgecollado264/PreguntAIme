@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PreguntAIme · Jorge Collado</title>
+  <meta name="description" content="Ask an AI agent about the career of Jorge Collado, Software Engineering Manager and .NET developer in Madrid. Built in C# with ASP.NET Core.">
+  <meta name="theme-color" content="#1E2A36">
+
+  <!-- Open Graph (LinkedIn previews). TODO at deploy: make og:image absolute and add og:url with the public domain. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PreguntAIme">
+  <meta property="og:title" content="PreguntAIme · Jorge Collado">
+  <meta property="og:description" content="Ask me anything about my work. Answers come from an AI agent I built in C#.">
+  <meta property="og:image" content="/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An airport departures board listing Jorge Collado's roles.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/BigShouldersDisplay-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#question">Skip to the chat</a>
+
+  <header class="site-header wrap">
+    <a class="brand" href="/">PreguntAIme</a>
+    <a href="https://www.linkedin.com/in/jorge-colladofuertes-a71bb0143" rel="me noopener">LinkedIn</a>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <h1 id="hero-title"><span class="line">Ask me anything</span> <span class="line">about my work.</span></h1>
+
+      <form id="ask-form" class="ask" autocomplete="off">
+        <label class="sr-only" for="question">Your question about Jorge's work</label>
+        <input id="question" name="question" type="text" maxlength="500" required
+               placeholder="What does Jorge do day to day?">
+        <button id="ask-button" type="submit">Ask</button>
+      </form>
+
+      <ul class="suggestions" aria-label="Suggested questions">
+        <li><button type="button" class="link">What has Jorge built with AI?</button></li>
+        <li><button type="button" class="link">Has he led teams?</button></li>
+        <li><button type="button" class="link">What did he do with Redis?</button></li>
+        <li><button type="button" class="link" lang="es">¿Qué nivel de inglés tiene?</button></li>
+      </ul>
+
+      <div id="log" class="log" aria-live="polite" aria-busy="false"></div>
+
+      <p class="byline">Jorge Collado, Software Engineering Manager in Madrid. Answers come from an AI agent he built in C#.</p>
+    </section>
+
+    <section class="departures" aria-labelledby="departures-title">
+      <div class="wrap">
+        <div class="board">
+          <h2 id="departures-title" class="board-title">Departures</h2>
+          <!-- Column headers are visual only: each row's aria-label already says year, company, role and status. -->
+          <div class="board-row board-head" aria-hidden="true">
+            <span class="cell">Year</span>
+            <span class="cell">Company</span>
+            <span class="cell">Role</span>
+            <span class="cell">Status</span>
+          </div>
+          <ol id="board-rows" class="board-rows" aria-label="Jorge's roles, newest first"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="prose wrap" aria-labelledby="done-title">
+      <h2 id="done-title">What I've done</h2>
+      <p>
+        At Grupo Viajes El Corte Inglés I led the migration of around five legacy .NET APIs to .NET Core.
+        I used AI prompts to automate the repetitive parts of the rewrite, which saved roughly two weeks of
+        development.
+      </p>
+      <p>
+        On the booking side, I designed a caching architecture with Redis and Kafka that brought the response
+        time of transactional travel services down from about 10 seconds to about 2. I also built the CI/CD
+        pipelines in Azure DevOps that turned a 30-minute manual deployment into one that takes seconds.
+      </p>
+      <p>
+        Since February 2026 I have led a team of 6 developers as Software Engineering Manager: planning
+        sprints, mentoring and supporting technical decisions, while staying hands-on in the code.
+        Alongside that I completed a Master's degree in Artificial Intelligence and Business Analytics.
+      </p>
+    </section>
+
+    <section class="prose wrap" aria-labelledby="how-title">
+      <h2 id="how-title">How this works</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 440 420" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">How PreguntAIme answers a question</title>
+          <desc id="diagram-desc">The visitor's question goes to an agent in ASP.NET Core. The agent asks Gemini to write the answer and calls its tools, which read profile.json.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#14212E"/>
+            </marker>
+          </defs>
+          <g class="node">
+            <rect x="20" y="10" width="220" height="56"/>
+            <text x="130" y="44">You, the visitor</text>
+          </g>
+          <g class="node strong">
+            <rect x="20" y="120" width="220" height="70"/>
+            <text x="130" y="150">Agent</text>
+            <text x="130" y="172" class="small">ASP.NET Core · Agent Framework</text>
+          </g>
+          <g class="node">
+            <rect x="20" y="244" width="220" height="56"/>
+            <text x="130" y="278">6 tools</text>
+          </g>
+          <g class="node">
+            <rect x="20" y="354" width="220" height="56"/>
+            <text x="130" y="388">profile.json</text>
+          </g>
+          <g class="node side">
+            <rect x="300" y="128" width="120" height="54"/>
+            <text x="360" y="161">Gemini</text>
+          </g>
+          <g class="edges" marker-end="url(#arrow)">
+            <line x1="130" y1="66" x2="130" y2="118"/>
+            <line x1="130" y1="190" x2="130" y2="242"/>
+            <line x1="130" y1="300" x2="130" y2="352"/>
+          </g>
+          <line class="edges dashed" x1="240" y1="155" x2="298" y2="155" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        </svg>
+      </figure>
+      <p>
+        Your question goes to a small ASP.NET Core app built with Microsoft Agent Framework. The agent decides
+        which of its six tools to call (experience, skills, education and so on), and each tool reads one
+        section of a single profile.json file. Gemini, on its free tier, writes the answer from what the tools
+        return, and you see it as it is written. The agent is told to use only that data: if something is not
+        in the profile, it says so.
+      </p>
+      <p><a href="https://github.com/jorgecollado264/PreguntAIme">The code is on GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Jorge Collado Fuertes · Madrid</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/jorge-colladofuertes-a71bb0143" rel="me noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/jorgecollado264/PreguntAIme">Code on GitHub</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

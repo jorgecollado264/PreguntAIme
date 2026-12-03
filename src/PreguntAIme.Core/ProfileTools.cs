@@ -13,14 +13,16 @@ public sealed class ProfileTools(ProfileStore store)
     public string GetSummary() => store.Sections("name", "headline", "location", "yearsOfExperience", "summary");
 
     [Description("Gets Jorge's work experience: companies, roles, dates (yyyy-MM), whether each role is current, and highlights.")]
-    public string GetExperience() => store.Section("experience", MarkCurrentRoles);
+    public string GetExperience() => store.Section("experience", PrepareRolesForAgent);
 
-    // Small models misread a past role at the current company as ongoing: state it explicitly.
-    private static void MarkCurrentRoles(JsonNode experience)
+    private static void PrepareRolesForAgent(JsonNode experience)
     {
         foreach (var role in experience.AsArray().OfType<JsonObject>())
         {
+            // Small models misread a past role at the current company as ongoing: state it explicitly.
             role["current"] = role["to"] is null;
+            // Abbreviated labels are for the website's departures board only.
+            role.Remove("boardLabel");
         }
     }
 

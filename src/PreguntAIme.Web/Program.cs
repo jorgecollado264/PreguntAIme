@@ -71,9 +71,18 @@ if (app.Configuration.GetValue<bool>("ForwardedHeaders:Enabled"))
     app.UseForwardedHeaders();
 }
 
+// The website (wwwroot/index.html at "/").
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseRateLimiter();
 
-app.MapGet("/", () => "PreguntAIme");
+// Public profile for the website's departures board. It only changes on deploy: cache for 1 hour.
+app.MapGet("/api/profile", (ProfileStore profile, HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "public, max-age=3600";
+    return Results.Text(profile.ToJson(), "application/json; charset=utf-8");
+});
 
 app.MapPost("/api/chat", async (
     ChatRequest request,
