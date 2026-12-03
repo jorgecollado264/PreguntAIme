@@ -112,9 +112,9 @@
   "languages": ["Spanish (native)", "English (B2 spoken, upper B2 written)"],
   "projects": [
     {
-      "name": "Ask my AI",
+      "name": "PreguntAIme",
       "description": "This website: a C# AI agent built with Microsoft Agent Framework that answers questions about my career using tools, also exposed as an MCP server.",
-      "url": "https://github.com/TODO/ask-my-ai"
+      "url": "https://github.com/jorgecollado264/PreguntAIme"
     }
   ],
   "contact": {
