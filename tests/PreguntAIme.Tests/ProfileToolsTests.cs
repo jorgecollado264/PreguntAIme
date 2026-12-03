@@ -1,0 +1,60 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.AI;
+using PreguntAIme.Core;
+
+namespace PreguntAIme.Tests;
+
+public class ProfileToolsTests
+{
+    private static readonly ProfileTools Tools =
+        new(ProfileStore.Load(Path.Combine(AppContext.BaseDirectory, "data", "profile.json")));
+
+    [Fact]
+    public void GetSummary_contains_name_and_headline()
+    {
+        var node = JsonNode.Parse(Tools.GetSummary())!;
+
+        Assert.Equal("Jorge Collado Fuertes", node["name"]!.GetValue<string>());
+        Assert.NotNull(node["headline"]);
+        Assert.NotNull(node["summary"]);
+        Assert.Null(node["experience"]);
+    }
+
+    [Fact]
+    public void GetExperience_contains_current_company() =>
+        Assert.Contains("Grupo Viajes El Corte Inglés", Tools.GetExperience());
+
+    [Fact]
+    public void GetSkills_contains_csharp() =>
+        Assert.Contains("\"C#\"", Tools.GetSkills());
+
+    [Fact]
+    public void GetEducation_includes_languages_and_certifications()
+    {
+        var node = JsonNode.Parse(Tools.GetEducation())!;
+
+        Assert.NotNull(node["education"]);
+        Assert.NotNull(node["languages"]);
+        Assert.NotNull(node["certifications"]);
+        Assert.Contains("Universidad Rey Juan Carlos", Tools.GetEducation());
+    }
+
+    [Fact]
+    public void GetProjects_contains_preguntaime() =>
+        Assert.Contains("PreguntAIme", Tools.GetProjects());
+
+    [Fact]
+    public void GetContact_contains_linkedin() =>
+        Assert.Contains("linkedin.com", Tools.GetContact());
+
+    [Fact]
+    public void AsAITools_exposes_all_tools_with_descriptions()
+    {
+        var functions = Tools.AsAITools().Cast<AIFunction>().ToList();
+
+        Assert.Equal(
+            ["GetSummary", "GetExperience", "GetSkills", "GetEducation", "GetProjects", "GetContact"],
+            functions.Select(f => f.Name));
+        Assert.All(functions, f => Assert.False(string.IsNullOrWhiteSpace(f.Description)));
+    }
+}

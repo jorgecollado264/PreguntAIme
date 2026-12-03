@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -9,7 +10,13 @@ namespace PreguntAIme.Core;
 public sealed class ProfileStore(JsonObject root)
 {
     private static readonly JsonNodeOptions NodeOptions = new() { PropertyNameCaseInsensitive = true };
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+
+    // Relaxed escaping keeps accents readable ("Inglés", not "Inglés") for the model and saves tokens.
+    private static readonly JsonSerializerOptions Indented = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
 
     public static ProfileStore Load(string path) => Parse(File.ReadAllText(path));
 
@@ -25,5 +32,25 @@ public sealed class ProfileStore(JsonObject root)
     public string Section(string name) =>
         root.TryGetPropertyValue(name, out var node)
             ? node?.ToJsonString(Indented) ?? "null"
-            : $"Section '{name}' not found. Available sections: {string.Join(", ", SectionNames)}.";
+            : NotFound(name);
+
+    /// <summary>
+    /// Returns several top-level sections as one indented JSON object, skipping any that do not exist.
+    /// </summary>
+    public string Sections(params string[] names)
+    {
+        var result = new JsonObject();
+        foreach (var name in names)
+        {
+            if (root.TryGetPropertyValue(name, out var node))
+            {
+                result[name] = node?.DeepClone();
+            }
+        }
+
+        return result.Count > 0 ? result.ToJsonString(Indented) : NotFound(string.Join(", ", names));
+    }
+
+    private string NotFound(string name) =>
+        $"Section '{name}' not found. Available sections: {string.Join(", ", SectionNames)}.";
 }

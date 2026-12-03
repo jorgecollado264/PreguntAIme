@@ -22,4 +22,9 @@
     <ProjectReference Include="..\..\src\PreguntAIme.Core\PreguntAIme.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Tests run against the real profile shipped with the web app. -->
+    <Content Include="..\..\src\PreguntAIme.Web\data\profile.json" Link="data\profile.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

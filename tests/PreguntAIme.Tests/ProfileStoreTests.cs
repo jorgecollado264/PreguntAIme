@@ -30,4 +30,16 @@ public class ProfileStoreTests
         Assert.Contains("'hobbies' not found", result);
         Assert.Contains("name, skills", result);
     }
+
+    [Fact]
+    public void Section_keeps_accents_unescaped() =>
+        Assert.Contains("Inglés", ProfileStore.Parse("""{ "company": "El Corte Inglés" }""").Section("company"));
+
+    [Fact]
+    public void Sections_combines_existing_and_skips_missing()
+    {
+        var node = JsonNode.Parse(Store.Sections("name", "skills", "hobbies"))!.AsObject();
+
+        Assert.Equal(["name", "skills"], node.Select(p => p.Key));
+    }
 }
