@@ -49,7 +49,8 @@ dotnet run --project tools/PreguntAIme.Eval
   15 requests/minute; each question takes 2–3 model calls when tools are used) and the site's own rate limit
   (10 messages/minute per IP). An answer that fails, typically on quota, is retried once after 60 s.
 - **Review**: open `tests/eval/report.md` and fill the **OK?** column by comparing each answer with its `expect`.
-  Commit reviewed reports to compare prompt or model changes over time.
+  To keep a run, copy it to `tests/eval/history/` as `yyyy-MM-dd-n-<change>.md` with a one-line note on what
+  changed, so prompt or model changes can be compared over time.
 - **Options**: `--base-url <url>` (default `http://localhost:5094`), `--delay <s>`, `--retry-delay <s>`,
   `--questions <path>`, `--out <path>`, `--only id1,id2` to re-run some questions.
   The exit code is 1 if any answer failed.
