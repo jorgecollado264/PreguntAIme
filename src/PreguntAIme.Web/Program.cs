@@ -2,6 +2,7 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Threading.RateLimiting;
 using Microsoft.Agents.AI;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using OpenAI.Chat;
@@ -42,8 +43,18 @@ builder.Services.AddSingleton<AIAgent>(sp =>
 
 builder.Services.AddSingleton<SessionStore>();
 
-// 10 chat messages per minute per client IP. Behind Azure App Service, forwarded headers must be
-// enabled so RemoteIpAddress is the visitor's IP and not the front end's.
+// Behind Azure App Service the visitor's IP and scheme arrive in X-Forwarded-For / X-Forwarded-Proto.
+// The front end's IPs are not known in advance, so accept the single hop it adds from any proxy.
+// Only used when "ForwardedHeaders:Enabled" is true (an App Setting in Azure; false locally).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownProxies.Clear();
+    options.KnownIPNetworks.Clear();
+});
+
+// 10 chat messages per minute per client IP (the forwarded one when forwarded headers are enabled).
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -53,6 +64,12 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+// Must be the first middleware, so everything after it (rate limiting included) sees the real client IP.
+if (app.Configuration.GetValue<bool>("ForwardedHeaders:Enabled"))
+{
+    app.UseForwardedHeaders();
+}
 
 app.UseRateLimiter();
 
