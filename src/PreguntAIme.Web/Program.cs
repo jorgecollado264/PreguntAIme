@@ -43,6 +43,13 @@ builder.Services.AddSingleton<AIAgent>(sp =>
 
 builder.Services.AddSingleton<SessionStore>();
 
+// The same profile tools as an MCP server at /mcp, for other agents (Claude Code, VS Code...).
+// Stateless: the tools keep no state, so no MCP sessions are held in memory.
+builder.Services
+    .AddMcpServer(options => options.ServerInfo = new() { Name = "PreguntAIme", Version = "1.0.0" })
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<ProfileMcpTools>(ProfileMcpTools.SerializerOptions);
+
 // Behind Azure App Service the visitor's IP and scheme arrive in X-Forwarded-For / X-Forwarded-Proto.
 // The front end's IPs are not known in advance, so accept the single hop it adds from any proxy.
 // Only used when "ForwardedHeaders:Enabled" is true (an App Setting in Azure; false locally).
@@ -54,13 +61,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
 });
 
-// 10 chat messages per minute per client IP (the forwarded one when forwarded headers are enabled).
+// Per client IP (the forwarded one when forwarded headers are enabled), per minute:
+// 10 chat messages (each costs Gemini calls) and 30 MCP requests (no model calls, but one tool use
+// takes several HTTP requests: initialize, initialized notification, tools/list, tools/call).
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("chat", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("chat", context => PerIpPerMinute(context, 10));
+    options.AddPolicy("mcp", context => PerIpPerMinute(context, 30));
+
+    static RateLimitPartition<string> PerIpPerMinute(HttpContext context, int permits) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
 });
 
 var app = builder.Build();
@@ -103,6 +116,8 @@ app.MapPost("/api/chat", async (
     return TypedResults.ServerSentEvents(events);
 })
 .RequireRateLimiting("chat");
+
+app.MapMcp("/mcp").RequireRateLimiting("mcp");
 
 if (app.Environment.IsDevelopment())
 {

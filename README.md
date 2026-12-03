@@ -12,7 +12,7 @@ Personal website of Jorge Collado Fuertes with an AI agent that answers question
 | Path | What it is |
 |---|---|
 | `src/PreguntAIme.Core` | Agent logic: profile store, tools, instructions, Gemini thought-signature handling |
-| `src/PreguntAIme.Web` | Hosting: endpoints, sessions, rate limiting, static website |
+| `src/PreguntAIme.Web` | Hosting: endpoints, MCP server, sessions, rate limiting, static website |
 | `tests/PreguntAIme.Tests` | Unit and in-memory host tests (no real AI calls) |
 | `tools/PreguntAIme.Eval` | Evaluation of the real agent against a running site (calls Gemini) |
 
@@ -29,6 +29,35 @@ dotnet run --project src/PreguntAIme.Web
 Then open http://localhost:5094. `src/PreguntAIme.Web/PreguntAIme.Web.http` has sample API calls.
 
 Before committing: `dotnet build` (no warnings) and `dotnet test` (green).
+
+## Use PreguntAIme from your own agent
+
+The same six profile tools are also an [MCP](https://modelcontextprotocol.io) server (Streamable HTTP, stateless) at
+`/mcp`: `get_summary`, `get_experience`, `get_skills`, `get_education`, `get_projects` and `get_contact`. They are
+read-only, call no model and need no key. Limit: 30 requests per minute per IP.
+
+The examples use the local URL; for the deployed site use `https://<your-site>/mcp`.
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http preguntaime http://localhost:5094/mcp
+```
+
+Then ask, for example, "Using preguntaime, what has Jorge done with Redis?".
+
+**VS Code** (GitHub Copilot agent mode): add `.vscode/mcp.json` to your workspace:
+
+```json
+{
+  "servers": {
+    "preguntaime": {
+      "type": "http",
+      "url": "http://localhost:5094/mcp"
+    }
+  }
+}
+```
 
 ## Evaluating the agent
 
